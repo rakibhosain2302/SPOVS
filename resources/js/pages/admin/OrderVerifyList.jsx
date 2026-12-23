@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../../api/axios';
 import { Tabs, Tab, Button, Table, Modal, Form, Toast, Container, Row, Col } from 'react-bootstrap';
 
 export default function OrderVerifyList() {
@@ -30,7 +30,7 @@ export default function OrderVerifyList() {
     const fetchVerifications = async () => {
         setLoading(true);
         try {
-            const response = await axios.get('/api/order-item-verify');
+            const response = await api.get('/order-item-verify');
             setVerifications(response.data.data);
         } catch (error) {
             console.error('Error fetching verifications:', error);
@@ -74,7 +74,7 @@ export default function OrderVerifyList() {
     // Handle Update
     const handleUpdate = async () => {
         try {
-            await axios.put(`/api/order-item-verify/${selectedVerify.id}`, formData);
+            await api.put(`/order-item-verify/${selectedVerify.id}`, formData);
             showNotification('Verification updated successfully', 'success');
             setShowEditModal(false);
             fetchVerifications();
@@ -93,7 +93,7 @@ export default function OrderVerifyList() {
     // Confirm Delete
     const confirmDelete = async () => {
         try {
-            await axios.delete(`/api/order-item-verify/${selectedVerify.id}`);
+            await api.delete(`/order-item-verify/${selectedVerify.id}`);
             showNotification('Verification deleted successfully', 'success');
             setShowDeleteModal(false);
             fetchVerifications();

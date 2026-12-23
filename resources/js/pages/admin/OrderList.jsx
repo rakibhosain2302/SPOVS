@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../../api/axios';
 
 const formatDate = (value) => {
     if (!value) return 'N/A';
@@ -25,7 +25,7 @@ export default function OrderList() {
     const fetchOrders = async () => {
         try {
             setLoading(true);
-            const response = await axios.get('/api/orders');
+            const response = await api.get('/orders');
             setOrders(response.data || []);
             setError(null);
         } catch (err) {

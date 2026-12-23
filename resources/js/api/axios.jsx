@@ -22,4 +22,19 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+// The token is missing or no longer valid: sign out and ask for a new login
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const isLogin = error.config?.url === "/login";
+        if (error.response?.status === 401 && !isLogin) {
+            localStorage.removeItem("auth_token");
+            if (window.location.pathname !== "/login") {
+                window.location.assign("/login");
+            }
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default api;

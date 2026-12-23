@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import jsQR from 'jsqr';
-import axios from 'axios';
+import api from '../../api/axios';
 
 const OrderVerify = () => {
     const videoRef = useRef(null);
@@ -54,7 +54,7 @@ const OrderVerify = () => {
         setLoading(true);
         setOrderData(null);
         try {
-            const res = await axios.get(`/api/verify-order/${encodeURIComponent(ticketId.trim())}`);
+            const res = await api.get(`/verify-order/${encodeURIComponent(ticketId.trim())}`);
             setOrderData(res.data);
             setSelectedQty(0);
             setModalOpen(true);
@@ -148,7 +148,7 @@ const OrderVerify = () => {
                 item_verified_at: now,
                 purchased_at: orderData.purchased_at ?? now,
             };
-            await axios.post('/api/order-item-verify', payload);
+            await api.post('/order-item-verify', payload);
             addHistory(scannedToken, 'valid', orderData.name);
             setToast({ type: 'success', msg: `Issued ${selectedQty} unit${selectedQty > 1 ? 's' : ''} of ${orderData.item_name}` });
             

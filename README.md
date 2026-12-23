@@ -22,13 +22,13 @@ flowchart LR
 
 **For customers**
 
-- Product selection, customer details and checkout, without an account
+- Product selection, customer details and checkout; a login is needed at the payment step
 - Choice of bKash, Nagad or card at checkout
 - Order confirmation with a QR code and PDF download
 
 **For staff**
 
-- Token-based registration and login with Laravel Sanctum
+- Token-based registration and login with Laravel Sanctum, required by every API route except registration, login and the product list
 - Product management in four levels: base, category, specification and master product with price and quantity
 - Order list
 - Order verification with the device camera or by typing the code
@@ -77,7 +77,7 @@ To add products, register at `/register`, open `/admin`, and create a base, a ca
 
 ## API overview
 
-All paths start with `/api`.
+All paths start with `/api`. `/register`, `/login` and `/products-list` are public. Every other route needs an `Authorization: Bearer <token>` header and returns `401` without it.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -96,7 +96,7 @@ All paths start with `/api`.
 This is a demonstration project and is not ready for production:
 
 - Payment is simulated. No payment gateway is connected.
-- The admin pages require a login, but the product, order and verification API routes do not check the token yet.
+- There are no user roles yet: registration is open, and any registered user can open the admin area.
 - Verification covers the first item of an order only.
 - Placing an order does not reduce the available quantity.
 
