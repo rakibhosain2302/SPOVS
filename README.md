@@ -1,59 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SPOVS: Smart Product Ordering & Verification System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A full-stack application where customers order products and receive a QR code, and staff scan that code to verify and hand over the items. The backend is a Laravel REST API and the frontend is a React single-page app.
 
-## About Laravel
+![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## How it works
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```mermaid
+flowchart LR
+    A[Choose products] --> B[Enter customer details]
+    B --> C[Choose payment method]
+    C --> D[Order saved and QR code created]
+    D --> E[Staff scan the QR code]
+    E --> F[Verified quantity recorded]
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+**For customers**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- Product selection, customer details and checkout, without an account
+- Choice of bKash, Nagad or card at checkout
+- Order confirmation with a QR code and PDF download
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**For staff**
 
-## Laravel Sponsors
+- Token-based registration and login with Laravel Sanctum
+- Product management in four levels: base, category, specification and master product with price and quantity
+- Order list
+- Order verification with the device camera or by typing the code
+- Partial verification: part of the ordered quantity can be verified now and the rest later
+- Verification history
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Behind the scenes**
 
-### Premium Partners
+- Prices are read from the database when an order is placed, not taken from the browser
+- An order, its items and its QR code are saved in one database transaction
+- A QR code is accepted only if both its token and the order UUID match
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Tech stack
 
-## Contributing
+| Layer | Technologies |
+|---|---|
+| Backend | PHP, Laravel 12, Laravel Sanctum |
+| Frontend | React 19, React Router, Axios, Bootstrap 5, Material UI |
+| QR and PDF | react-qr-code, jsQR, jsPDF, html2canvas |
+| Build | Vite |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Installation
 
-## Code of Conduct
+**Requirements:** PHP 8.2+, Composer, Node.js 20.19+ or 22.12+, and a database supported by Laravel, such as MySQL.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone https://github.com/rakibhosain2302/SPOVS.git
+cd SPOVS
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+Set the `DB_*` values in `.env`, then:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate
+npm run build
+php artisan serve
+```
 
-## License
+Open <http://127.0.0.1:8000>. The API address is set to this host and port in [resources/js/api/axios.jsx](resources/js/api/axios.jsx), so change it there if you use another one.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+To add products, register at `/register`, open `/admin`, and create a base, a category, a specification and then a master product.
+
+## API overview
+
+All paths start with `/api`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/register`, `/login`, `/logout` | Staff authentication |
+| `GET` | `/user` | The signed-in user |
+| REST | `/bases`, `/categories`, `/specifications`, `/master_products` | Product management |
+| `GET` | `/products-list` | Products with price and quantity |
+| `GET`, `POST` | `/orders` | List orders, place an order |
+| `GET` | `/orders/{id}` | Order details |
+| `GET` | `/verify-order/{token\|uuid}` | Check a scanned QR code |
+| `POST` | `/verify-ticket/{token\|uuid}` | Mark a QR code as used |
+| REST | `/order-item-verify` | Verification records |
+
+## Current limitations
+
+This is a demonstration project and is not ready for production:
+
+- Payment is simulated. No payment gateway is connected.
+- The admin pages require a login, but the product, order and verification API routes do not check the token yet.
+- Verification covers the first item of an order only.
+- Placing an order does not reduce the available quantity.
+
+## Author
+
+**Rakib Hosain** · [Portfolio](https://rakibhosain.vercel.app) · [GitHub](https://github.com/rakibhosain2302)
